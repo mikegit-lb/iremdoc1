@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🇺🇸 American Teenage Life — Interactive Lesson</title>
+<style>
+  :root {
+    --blue: #1a73e8;
+    --blue-dark: #1557b0;
+    --blue-light: #e8f0fe;
+    --green: #0f9d58;
+    --green-light: #e6f4ea;
+    --orange: #f4511e;
+    --orange-light: #fce8e6;
+    --purple: #7b1fa2;
+    --purple-light: #f3e5f5;
+    --red: #d93025;
+    --yellow: #f9ab00;
+    --yellow-light: #fef9e7;
+    --grey-bg: #f8f9fa;
+    --grey-border: #dadce0;
+    --text-main: #202124;
+    --text-sub: #5f6368;
+    --white: #ffffff;
+    --shadow: 0 2px 8px rgba(0,0,0,0.12);
+    --shadow-hover: 0 4px 16px rgba(0,0,0,0.18);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--grey-bg);
+    color: var(--text-main);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white;
+    padding: 28px 32px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .header h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.5px; position: relative; }
+  .header p { font-size: 0.95rem; opacity: 0.75; margin-top: 6px; position: relative; }
+  .level-badge {
+    display: inline-block; background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px; padding: 4px 14px; font-size: 0.82rem;
+    margin-top: 10px; position: relative;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex; overflow-x: auto; background: var(--white);
+    border-bottom: 2px solid var(--grey-border);
+    padding: 0 16px; gap: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 14px 20px; border: none; background: none;
+    cursor: pointer; font-size: 0.9rem; font-weight: 600;
+    color: var(--text-sub); border-bottom: 3px solid transparent;
+    margin-bottom: -2px; transition: all 0.2s; white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-btn:hover:not(.active) { color: var(--text-main); background: var(--grey-bg); }
+
+  /* PANEL */
+  .panel { display: none; padding: 24px; max-width: 1000px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* VOCABULARY BROWSER */
+  .vocab-controls {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center;
+  }
+  .search-box {
+    flex: 1; min-width: 200px; padding: 10px 16px; border: 2px solid var(--grey-border);
+    border-radius: var(--radius-sm); font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+  }
+  .search-box:focus { border-color: var(--blue); }
+
+  .filter-btn {
+    padding: 8px 16px; border: 2px solid var(--grey-border); border-radius: 20px;
+    background: none; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    color: var(--text-sub); transition: all 0.2s;
+  }
+  .filter-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+
+  .vocab-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .word-card {
+    background: var(--white); border-radius: var(--radius); padding: 16px;
+    border: 1px solid var(--grey-border); cursor: pointer;
+    transition: all 0.2s; box-shadow: var(--shadow);
+  }
+  .word-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+  .word-card.expanded { border-color: var(--blue); }
+
+  .word-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .word-name { font-size: 1.1rem; font-weight: 700; color: var(--text-main); }
+  .word-pos {
+    font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+    background: var(--blue-light); color: var(--blue); white-space: nowrap; margin-left: 8px;
+  }
+  .word-category {
+    font-size: 0.75rem; color: var(--text-sub); margin-top: 2px; font-style: italic;
+  }
+  .word-def { font-size: 0.88rem; color: var(--text-sub); margin-top: 8px; line-height: 1.5; }
+  .word-example {
+    font-size: 0.83rem; color: var(--text-main); margin-top: 8px; padding: 8px 10px;
+    background: var(--grey-bg); border-radius: var(--radius-sm); border-left: 3px solid var(--blue);
+    font-style: italic; line-height: 1.5;
+    display: none;
+  }
+  .word-card.expanded .word-example { display: block; }
+  .word-colloc {
+    font-size: 0.78rem; color: var(--green); font-weight: 600; margin-top: 6px;
+    display: none;
+  }
+  .word-card.expanded .word-colloc { display: block; }
+  .expand-hint { font-size: 0.75rem; color: var(--blue); margin-top: 8px; opacity: 0.7; }
+  .word-card.expanded .expand-hint { display: none; }
+
+  /* FLASHCARDS */
+  .flashcard-area { text-align: center; }
+  .fc-progress { font-size: 0.88rem; color: var(--text-sub); margin-bottom: 16px; }
+  .fc-progress-bar { height: 6px; background: var(--grey-border); border-radius: 3px; margin-bottom: 20px; }
+  .fc-progress-fill { height: 100%; background: var(--blue); border-radius: 3px; transition: width 0.4s; }
+
+  .flashcard {
+    width: 100%; max-width: 480px; height: 280px; margin: 0 auto 24px;
+    perspective: 1000px; cursor: pointer;
+  }
+  .fc-inner {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d; transition: transform 0.5s;
+  }
+  .flashcard.flipped .fc-inner { transform: rotateY(180deg); }
+  .fc-front, .fc-back {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden; border-radius: var(--radius);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; box-shadow: var(--shadow-hover);
+  }
+  .fc-front { background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%); color: white; }
+  .fc-back { background: white; transform: rotateY(180deg); border: 2px solid var(--blue); }
+  .fc-word { font-size: 2rem; font-weight: 700; }
+  .fc-pos-badge {
+    font-size: 0.8rem; background: rgba(255,255,255,0.25); padding: 3px 12px;
+    border-radius: 20px; margin-top: 8px;
+  }
+  .fc-hint { font-size: 0.8rem; opacity: 0.6; margin-top: 20px; }
+  .fc-back-word { font-size: 1.3rem; font-weight: 700; color: var(--blue); }
+  .fc-def { font-size: 0.9rem; color: var(--text-sub); margin-top: 10px; line-height: 1.5; text-align: center; }
+  .fc-ex { font-size: 0.82rem; font-style: italic; color: var(--text-main); margin-top: 12px;
+    padding: 8px; background: var(--grey-bg); border-radius: var(--radius-sm); text-align: center; }
+
+  .fc-controls { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .fc-btn {
+    padding: 10px 24px; border: none; border-radius: var(--radius-sm);
+    cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s;
+  }
+  .fc-btn.prev { background: var(--grey-bg); color: var(--text-main); border: 2px solid var(--grey-border); }
+  .fc-btn.next { background: var(--blue); color: white; }
+  .fc-btn.shuffle { background: var(--purple-light); color: var(--purple); border: 2px solid var(--purple); }
+  .fc-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  .fc-category-select {
+    margin-bottom: 20px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  }
+  .cat-select-btn {
+    padding: 6px 14px; border-radius: 20px; border: 2px solid var(--grey-border);
+    background: none; cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    color: var(--text-sub); transition: all 0.2s;
+  }
+  .cat-select-btn.active { background: var(--purple); border-color: var(--purple); color: white; }
+
+  /* QUIZ */
+  .quiz-start { text-align: center; padding: 40px 20px; }
+  .quiz-start h2 { font-size: 1.5rem; margin-bottom: 12px; }
+  .quiz-start p { color: var(--text-sub); margin-bottom: 24px; }
+  .start-btn {
+    padding: 14px 36px; background: var(--green); color: white; border: none;
+    border-radius: var(--radius-sm); font-size: 1rem; font-weight: 700;
+    cursor: pointer; box-shadow: var(--shadow); transition: all 0.2s;
+  }
+  .start-btn:hover { background: #0b8043; transform: translateY(-2px); }
+
+  .quiz-game { display: none; }
+  .quiz-score-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: white; padding: 12px 20px; border-radius: var(--radius);
+    margin-bottom: 20px; box-shadow: var(--shadow);
+  }
+  .quiz-score-num { font-size: 1.1rem; font-weight: 700; color: var(--green); }
+  .quiz-q-counter { font-size: 0.88rem; color: var(--text-sub); }
+
+  .quiz-question {
+    background: white; border-radius: var(--radius); padding: 24px;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .quiz-q-label { font-size: 0.8rem; color: var(--text-sub); font-weight: 600; margin-bottom: 8px; }
+  .quiz-q-text { font-size: 1.1rem; font-weight: 600; line-height: 1.5; }
+  .quiz-q-type { font-size: 0.8rem; color: var(--blue); margin-top: 6px; font-style: italic; }
+
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-opt {
+    padding: 14px 18px; border: 2px solid var(--grey-border); border-radius: var(--radius-sm);
+    background: white; cursor: pointer; text-align: left; font-size: 0.92rem;
+    transition: all 0.2s; font-family: inherit;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); }
+  .quiz-opt.correct { border-color: var(--green); background: var(--green-light); color: var(--green); font-weight: 700; }
+  .quiz-opt.wrong { border-color: var(--red); background: var(--orange-light); color: var(--red); }
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-feedback {
+    padding: 12px 16px; border-radius: var(--radius-sm); margin-top: 12px;
+    font-size: 0.88rem; display: none;
+  }
+  .quiz-feedback.correct { background: var(--green-light); color: var(--green); border: 1px solid var(--green); }
+  .quiz-feedback.wrong { background: var(--orange-light); color: var(--red); border: 1px solid var(--red); }
+
+  .next-q-btn {
+    margin-top: 16px; padding: 10px 28px; background: var(--blue); color: white;
+    border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: 0.9rem;
+    font-weight: 600; display: none; transition: all 0.2s;
+  }
+  .next-q-btn:hover { background: var(--blue-dark); }
+
+  .quiz-result {
+    text-align: center; padding: 40px 20px; background: white;
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    display: none;
+  }
+  .quiz-result h2 { font-size: 1.8rem; margin-bottom: 8px; }
+  .result-score { font-size: 3rem; font-weight: 700; margin: 16px 0; }
+  .result-msg { color: var(--text-sub); margin-bottom: 24px; }
+  .retry-btn {
+    padding: 12px 32px; background: var(--blue); color: white; border: none;
+    border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  /* GRAMMAR */
+  .grammar-section { margin-bottom: 32px; }
+  .grammar-section h2 {
+    font-size: 1.2rem; font-weight: 700; color: var(--blue-dark);
+    border-left: 4px solid var(--blue); padding-left: 12px; margin-bottom: 16px;
+  }
+  .tense-card {
+    background: white; border-radius: var(--radius); padding: 20px;
+    margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid var(--grey-border);
+  }
+  .tense-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .tense-title { font-size: 1rem; font-weight: 700; }
+  .tense-badge {
+    padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;
+  }
+  .badge-present { background: var(--blue-light); color: var(--blue); }
+  .badge-past { background: var(--orange-light); color: var(--orange); }
+  .badge-perfect { background: var(--purple-light); color: var(--purple); }
+
+  .tense-body { margin-top: 16px; display: none; }
+  .tense-card.open .tense-body { display: block; }
+  .tense-meaning { color: var(--text-sub); font-size: 0.9rem; margin-bottom: 12px; line-height: 1.6; }
+  .example-box {
+    background: var(--grey-bg); border-left: 3px solid var(--blue); padding: 10px 14px;
+    border-radius: var(--radius-sm); margin-bottom: 8px; font-style: italic; font-size: 0.88rem;
+  }
+  .upgrade-box {
+    background: var(--yellow-light); border: 1px solid var(--yellow); border-radius: var(--radius-sm);
+    padding: 12px 16px; margin-top: 14px; font-size: 0.88rem;
+  }
+  .upgrade-label { font-weight: 700; color: var(--orange); font-size: 0.8rem; margin-bottom: 6px; }
+  .b1-text { color: var(--text-sub); margin-bottom: 4px; }
+  .c1-text { color: var(--blue-dark); font-weight: 600; }
+  .chevron { transition: transform 0.3s; font-size: 1.1rem; }
+  .tense-card.open .chevron { transform: rotate(180deg); }
+
+  /* SPEAKING */
+  .speaking-section { margin-bottom: 28px; }
+  .level-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .level-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+  .dot-b1 { background: var(--yellow); }
+  .dot-b2 { background: var(--orange); }
+  .dot-c1 { background: var(--red); }
+  .level-label { font-size: 1.1rem; font-weight: 700; }
+  .level-sublabel { font-size: 0.82rem; color: var(--text-sub); }
+
+  .question-card {
+    background: white; border-radius: var(--radius-sm); padding: 14px 18px;
+    margin-bottom: 10px; border: 1px solid var(--grey-border); box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .question-card:hover { border-color: var(--blue); box-shadow: var(--shadow); }
+  .question-num { font-size: 0.75rem; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
+  .question-text { font-size: 0.92rem; line-height: 1.55; }
+  .question-card.highlighted { border-color: var(--blue); background: var(--blue-light); }
+
+  .random-q-btn {
+    padding: 12px 24px; background: var(--purple); color: white; border: none;
+    border-radius: var(--radius-sm); cursor: pointer; font-weight: 700;
+    font-size: 0.9rem; margin-bottom: 20px; transition: all 0.2s;
+  }
+  .random-q-btn:hover { background: #6a1b9a; transform: translateY(-1px); }
+
+  .story-prompt-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white; border-radius: var(--radius); padding: 20px;
+    margin-bottom: 14px; box-shadow: var(--shadow-hover);
+  }
+  .prompt-label { font-size: 0.75rem; opacity: 0.75; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.05em; }
+  .prompt-text { font-size: 0.95rem; line-height: 1.6; font-style: italic; }
+  .starter-phrases {
+    background: white; border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); border: 1px solid var(--grey-border); margin-bottom: 20px;
+  }
+  .starter-phrases h3 { font-size: 0.9rem; font-weight: 700; color: var(--blue); margin-bottom: 12px; }
+  .phrase-item {
+    padding: 8px 12px; background: var(--blue-light); border-radius: var(--radius-sm);
+    font-size: 0.87rem; font-style: italic; margin-bottom: 6px; color: var(--blue-dark);
+  }
+
+  /* HOMEWORK */
+  .hw-card {
+    background: white; border-radius: var(--radius); padding: 22px;
+    margin-bottom: 16px; box-shadow: var(--shadow); border-left: 5px solid;
+  }
+  .hw-card:nth-child(1) { border-color: var(--blue); }
+  .hw-card:nth-child(2) { border-color: var(--purple); }
+  .hw-card:nth-child(3) { border-color: var(--green); }
+  .hw-card:nth-child(4) { border-color: var(--orange); }
+  .hw-card:nth-child(5) { border-color: var(--red); }
+  .hw-num { font-size: 0.75rem; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
+  .hw-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+  .hw-task { font-size: 0.9rem; line-height: 1.6; color: var(--text-main); background: var(--grey-bg); padding: 12px; border-radius: var(--radius-sm); font-style: italic; margin-bottom: 12px; }
+  .hw-criteria h4 { font-size: 0.82rem; font-weight: 700; color: var(--text-sub); margin-bottom: 8px; }
+  .hw-criteria ul { list-style: none; }
+  .hw-criteria li { font-size: 0.85rem; padding: 4px 0; padding-left: 20px; position: relative; color: var(--text-main); }
+  .hw-criteria li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+  .hw-level-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; }
+  .badge-b1b2 { background: var(--yellow-light); color: #b45309; }
+  .badge-b2c1 { background: var(--orange-light); color: var(--orange); }
+  .badge-c1 { background: var(--purple-light); color: var(--purple); }
+  .badge-mixed { background: var(--blue-light); color: var(--blue); }
+
+  /* GENERAL UI */
+  .section-intro {
+    background: white; border-radius: var(--radius); padding: 18px 20px;
+    margin-bottom: 20px; border: 1px solid var(--grey-border); box-shadow: var(--shadow);
+    font-size: 0.9rem; line-height: 1.6; color: var(--text-sub);
+  }
+  .section-intro strong { color: var(--text-main); }
+  .count-badge { font-weight: 700; color: var(--blue); }
+  .no-results { text-align: center; padding: 40px; color: var(--text-sub); font-size: 0.95rem; }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 1.4rem; }
+    .panel { padding: 16px; }
+    .vocab-grid { grid-template-columns: 1fr; }
+    .fc-word { font-size: 1.6rem; }
+    .flashcard { height: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🇺🇸 American Teenage Life</h1>
+  <p>Interactive Speaking Lesson — Dr. Ellis, PhD Applied Linguistics</p>
+  <div class="level-badge">B1 → C1 Progression</div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('vocab')">📚 Vocabulary (62)</button>
+  <button class="tab-btn" onclick="showTab('flashcards')">🃏 Flashcards</button>
+  <button class="tab-btn" onclick="showTab('quiz')">🧠 Quiz</button>
+  <button class="tab-btn" onclick="showTab('grammar')">📝 Grammar</button>
+  <button class="tab-btn" onclick="showTab('speaking')">💬 Speaking</button>
+  <button class="tab-btn" onclick="showTab('homework')">📋 Homework</button>
+</div>
+
+<!-- ==================== VOCABULARY TAB ==================== -->
+<div id="tab-vocab" class="panel active">
+  <div class="section-intro">
+    <strong>62 key words and phrases</strong> for discussing American teenage life. Click any card to reveal the example sentence and collocations. Use the filters to browse by theme.
+  </div>
+  <div class="vocab-controls">
+    <input class="search-box" type="text" placeholder="🔍  Search words..." oninput="filterVocab()" id="vocab-search">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('Social Life', this)">👥 Social</button>
+    <button class="filter-btn" onclick="setFilter('School', this)">🏫 School</button>
+    <button class="filter-btn" onclick="setFilter('Technology', this)">📱 Tech</button>
+    <button class="filter-btn" onclick="setFilter('Identity', this)">🪞 Identity</button>
+    <button class="filter-btn" onclick="setFilter('Family', this)">🏠 Family</button>
+    <button class="filter-btn" onclick="setFilter('Emotions', this)">💭 Emotions</button>
+  </div>
+  <div class="vocab-grid" id="vocab-grid"></div>
+</div>
+
+<!-- ==================== FLASHCARDS TAB ==================== -->
+<div id="tab-flashcards" class="panel">
+  <div class="section-intro">
+    Click the card to flip it and see the definition and example. Use the category buttons to focus on one theme, or shuffle all 62 words.
+  </div>
+  <div class="fc-category-select" id="fc-cats"></div>
+  <div class="fc-progress">
+    Card <span id="fc-current">1</span> of <span id="fc-total">62</span>
+  </div>
+  <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-progress-fill"></div></div>
+
+  <div class="flashcard" id="flashcard" onclick="flipCard()">
+    <div class="fc-inner" id="fc-inner">
+      <div class="fc-front">
+        <div class="fc-word" id="fc-word">—</div>
+        <div class="fc-pos-badge" id="fc-pos">—</div>
+        <div class="fc-hint">Tap to flip ↩</div>
+      </div>
+      <div class="fc-back">
+        <div class="fc-back-word" id="fc-back-word">—</div>
+        <div class="fc-def" id="fc-def">—</div>
+        <div class="fc-ex" id="fc-ex">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fc-controls">
+    <button class="fc-btn prev" onclick="fcMove(-1)">← Prev</button>
+    <button class="fc-btn shuffle" onclick="shuffleCards()">🔀 Shuffle</button>
+    <button class="fc-btn next" onclick="fcMove(1)">Next →</button>
+  </div>
+</div>
+
+<!-- ==================== QUIZ TAB ==================== -->
+<div id="tab-quiz" class="panel">
+  <div class="quiz-start" id="quiz-start">
+    <h2>🧠 Vocabulary Quiz</h2>
+    <p>Test your knowledge of all 62 words. Choose the correct definition or complete the sentence.<br><strong>10 questions per round.</strong></p>
+    <button class="start-btn" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+  <div class="quiz-game" id="quiz-game">
+    <div class="quiz-score-bar">
+      <div>Score: <span class="quiz-score-num" id="q-score">0</span></div>
+      <div class="quiz-q-counter">Question <span id="q-current">1</span> / 10</div>
+    </div>
+    <div class="quiz-question" id="quiz-question-box">
+      <div class="quiz-q-label">QUESTION</div>
+      <div class="quiz-q-text" id="q-text"></div>
+      <div class="quiz-q-type" id="q-type"></div>
+    </div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <button class="next-q-btn" id="next-q-btn" onclick="nextQuestion()">Next Question →</button>
+  </div>
+  <div class="quiz-result" id="quiz-result">
+    <h2>Quiz Complete! 🎉</h2>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <button class="retry-btn" onclick="startQuiz()">Try Again</button>
+  </div>
+</div>
+
+<!-- ==================== GRAMMAR TAB ==================== -->
+<div id="tab-grammar" class="panel">
+  <div class="section-intro">
+    <strong>Advanced tense use for speaking.</strong> At C1 level, tense choice is about <em>precision of meaning</em>, not just correctness. Click each tense to expand it.
+  </div>
+  <div class="grammar-section">
+    <h2>Present Tenses</h2>
+    <div class="tense-card" onclick="toggleTense(this)">
+      <div class="tense-header">
+        <span class="tense-title">Present Simple — Habit, Fact, Vivid Story</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="tense-badge badge-present">Present</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="tense-body">
+        <div class="tense-meaning"><strong>Core meaning:</strong> Timeless facts, habitual behaviour, universal truths. Also used in storytelling to create immediacy (Historic Present).</div>
+        <div class="example-box">"American teenagers spend an average of 7 hours per day on screens."</div>
+        <div class="example-box">"So I'm standing in the hallway, right? And suddenly my ex walks in — and I just freeze." <em>(Historic Present — vivid storytelling)</em></div>
+        <div class="upgrade-box">
+          <div class="upgrade-label">⬆ B1 → C1 UPGRADE</div>
+          <div class="b1-text">B1: "I was shy in school."</div>
+          <div class="c1-text">C1: "I was profoundly self-conscious throughout high school — as most teenagers are, given the relentless social scrutiny that comes with that age."</div>
+        </div>
+      </div>
+    </div>
+    <div class="tense-card" onclick="toggleTense(this)">
+      <div class="tense-header">
+        <span class="tense-title">Present Continuous — Trend, Change, Complaint</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="tense-badge badge-present">Present</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="tense-body">
+        <div class="tense-meaning"><strong>Core meaning:</strong> Something in progress now, temporary situations, evolving trends. With <em>always</em> = emotional colouring (frustration/complaint).</div>
+        <div class="example-box">"Teenagers today are increasingly turning to social media for validation."</div>
+        <div class="example-box">"My parents were always criticising my music — always telling me it was just noise." <em>(always + continuous = complaint)</em></div>
+        <div class="upgrade-box">
+          <div class="upgrade-label">⬆ B1 → C1 UPGRADE</div>
+          <div class="b1-text">B1: "Teenagers use phones a lot."</div>
+          <div class="c1-text">C1: "Teenagers are increasingly relying on digital connection as a substitute for the face-to-face intimacy that previous generations took for granted."</div>
+        </div>
+      </div>
+    </div>
+    <div class="tense-card" onclick="toggleTense(this)">
+      <div class="tense-header">
+        <span class="tense-title">Present Perfect — Past with Present Relevance</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="tense-badge badge-perfect">Perfect</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="tense-body">
+        <div class="tense-meaning"><strong>Core meaning:</strong> A past action whose result, experience, or significance is still relevant now. Essential for connecting your story to who you are today.</div>
+        <div class="example-box">"Social media has fundamentally transformed how teenagers perceive themselves."</div>
+        <div class="example-box">"That period has left a mark on me that I still carry today."</div>
+        <div class="upgrade-box">
+          <div class="upgrade-label">⬆ B1 → C1 UPGRADE</div>
+          <div class="b1-text">B1: "Social media changed teenagers."</div>
+          <div class="c1-text">C1: "Social media has irrevocably altered the landscape of adolescent identity formation — and not necessarily for the better."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grammar-section">
+    <h2>Past Tenses</h2>
+    <div class="tense-card" onclick="toggleTense(this)">
+      <div class="tense-header">
+        <span class="tense-title">Past Simple — Events, Narrative Beats</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="tense-badge badge-past">Past</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="tense-body">
+        <div class="tense-meaning"><strong>Core meaning:</strong> A specific completed event in the past. Use rapid sequences to create dramatic narrative pacing.</div>
+        <div class="example-box">"I walked into homeroom, noticed the atmosphere immediately, sat down — and knew something had gone wrong."</div>
+        <div class="example-box">"The night of prom, I realised how little any of it actually mattered."</div>
+      </div>
+    </div>
+    <div class="tense-card" onclick="toggleTense(this)">
+      <div class="tense-header">
+        <span class="tense-title">Past Continuous — Scene-setting, Atmosphere</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="tense-badge badge-past">Past</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="tense-body">
+        <div class="tense-meaning"><strong>Core meaning:</strong> Background action, interrupted action, atmosphere. Open your stories with past continuous to set the scene before the main event.</div>
+        <div class="example-box">"I was working a part-time job at the mall — when I ran into my old teacher and she asked me one question I'd never been able to answer."</div>
+        <div class="example-box">"While everyone was celebrating graduation, I was quietly dreading the end of the only world I had known."</div>
+        <div class="upgrade-box">
+          <div class="upgrade-label">🎯 C1 STORYTELLING TIP</div>
+          <div class="c1-text">Open with past continuous (scene) → drop to past simple (event) → close with present perfect (meaning today).</div>
+        </div>
+      </div>
+    </div>
+    <div class="tense-card" onclick="toggleTense(this)">
+      <div class="tense-header">
+        <span class="tense-title">Used to / Would — Past Habits (No Longer True)</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="tense-badge badge-past">Past</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="tense-body">
+        <div class="tense-meaning"><strong>Used to:</strong> Past habits AND states (no longer true). <strong>Would:</strong> Past habits ONLY — never for states like emotions or feelings.</div>
+        <div class="example-box">"I used to be terrified of speaking in class." ✅ (state — must use <em>used to</em>)</div>
+        <div class="example-box">"I would raise my hand every time, even if I didn't know the answer." ✅ (habit)</div>
+        <div class="example-box">❌ "I would be terrified of speaking." — <strong>Incorrect</strong> for states.</div>
+        <div class="upgrade-box">
+          <div class="upgrade-label">⬆ B1 → C1 UPGRADE</div>
+          <div class="b1-text">B1: "I liked music when I was a teenager."</div>
+          <div class="c1-text">C1: "Music used to be my primary escape — I'd spend hours with headphones in, constructing a private world that felt far safer than the one outside."</div>
+        </div>
+      </div>
+    </div>
+    <div class="tense-card" onclick="toggleTense(this)">
+      <div class="tense-header">
+        <span class="tense-title">Past Perfect — Backstory, Narrative Depth</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="tense-badge badge-perfect">Perfect</span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="tense-body">
+        <div class="tense-meaning"><strong>Core meaning:</strong> A past event that happened <em>before</em> another past event. Essential for sophisticated narrative and self-reflection.</div>
+        <div class="example-box">"By the time I reached senior year, I had already lost touch with most of my middle school friends."</div>
+        <div class="example-box">"I hadn't realised how much I'd been performing a version of myself that wasn't really me."</div>
+        <div class="upgrade-box">
+          <div class="upgrade-label">🎯 C1 REFLECTION STRUCTURE</div>
+          <div class="c1-text">"Looking back, I think what I had been searching for all along was simply permission to be ordinary."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SPEAKING TAB ==================== -->
+<div id="tab-speaking" class="panel">
+  <div class="section-intro">
+    Questions progress from <strong>B1 → C1</strong>. Click any question to highlight it. Use the <strong>Random Question</strong> button for a speaking warm-up. The storytelling prompts section includes C1-level narrative tasks.
+  </div>
+
+  <button class="random-q-btn" onclick="randomQuestion()">🎲 Random Question</button>
+
+  <div class="speaking-section">
+    <div class="level-header">
+      <div class="level-dot dot-b1"></div>
+      <div>
+        <div class="level-label">B1 — Tell Me About Your Teenage Life</div>
+        <div class="level-sublabel">Personal experience, past events, description</div>
+      </div>
+    </div>
+    <div id="b1-questions"></div>
+  </div>
+
+  <div class="speaking-section">
+    <div class="level-header">
+      <div class="level-dot dot-b2"></div>
+      <div>
+        <div class="level-label">B2 — Analysis & Comparison</div>
+        <div class="level-sublabel">Opinion, comparison, cause-effect, reflection</div>
+      </div>
+    </div>
+    <div id="b2-questions"></div>
+  </div>
+
+  <div class="speaking-section">
+    <div class="level-header">
+      <div class="level-dot dot-c1"></div>
+      <div>
+        <div class="level-label">C1 — Critical Reflection & Abstract Discussion</div>
+        <div class="level-sublabel">Analysis, abstraction, nuanced opinion, philosophical reflection</div>
+      </div>
+    </div>
+    <div id="c1-questions"></div>
+  </div>
+
+  <div class="speaking-section">
+    <div class="level-header">
+      <div class="level-dot" style="background:var(--purple)"></div>
+      <div>
+        <div class="level-label">Storytelling Prompts</div>
+        <div class="level-sublabel">C1 narrative tasks — use the 5-stage arc</div>
+      </div>
+    </div>
+
+    <div class="starter-phrases">
+      <h3>🗣 C1 Story-Opening Phrases (use one to begin)</h3>
+      <div class="phrase-item">"I distinctly remember the moment when..."</div>
+      <div class="phrase-item">"It was during my sophomore year that I first began to realise..."</div>
+      <div class="phrase-item">"There's one incident in particular that encapsulates everything about that period..."</div>
+      <div class="phrase-item">"Looking back, I can see now that what I interpreted as _____ was actually _____."</div>
+      <div class="phrase-item">"What I didn't know at the time was..."</div>
+    </div>
+
+    <div id="story-prompts"></div>
+  </div>
+</div>
+
+<!-- ==================== HOMEWORK TAB ==================== -->
+<div id="tab-homework" class="panel">
+  <div class="section-intro">
+    Five assignments designed to push you from B1 to C1. Each targets specific language from today's lesson. Complete at least <strong>three</strong> before the next session.
+  </div>
+  <div id="hw-cards"></div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const words = [
+  // Social Life
+  { w:"clique", pos:"noun", cat:"Social Life", def:"An exclusive, tight-knit social group that tends to exclude outsiders.", ex:"Every high school has its cliques — the athletes, the drama kids, the academics.", coll:"form a clique · social clique · inner clique" },
+  { w:"hangout", pos:"noun/verb", cat:"Social Life", def:"A casual social gathering; to spend time relaxing with friends.", ex:"Our usual hangout was the parking lot of the local diner.", coll:"hang out with · a regular hangout · favourite hangout spot" },
+  { w:"squad", pos:"noun", cat:"Social Life", def:"A close-knit group of friends (informal, especially American English).", ex:"My squad from high school is still my core group today.", coll:"my squad · ride-or-die squad · the whole squad" },
+  { w:"ghosting", pos:"noun", cat:"Social Life", def:"Suddenly cutting off all communication with someone without explanation.", ex:"Being ghosted by your best friend is particularly devastating.", coll:"ghost someone · be ghosted · ghosting culture" },
+  { w:"FOMO", pos:"noun", cat:"Social Life", def:"Fear Of Missing Out — anxiety that others are having better experiences.", ex:"Social media intensifies FOMO in a way previous generations never experienced.", coll:"experience FOMO · trigger FOMO · FOMO culture" },
+  { w:"peer pressure", pos:"noun", cat:"Social Life", def:"Social influence from one's age group to conform to certain behaviours.", ex:"Peer pressure can be subtle — it doesn't always involve direct force.", coll:"succumb to peer pressure · resist peer pressure · social peer pressure" },
+  { w:"outcast", pos:"noun", cat:"Social Life", def:"A person who has been rejected or excluded from a social group.", ex:"I felt like an outcast for most of middle school.", coll:"feel like an outcast · be treated as an outcast · social outcast" },
+  { w:"belonging", pos:"noun", cat:"Social Life", def:"The feeling of being accepted and part of a group or community.", ex:"The need for belonging is one of the most powerful drives in adolescence.", coll:"sense of belonging · feeling of belonging · desire to belong" },
+  { w:"social hierarchy", pos:"noun", cat:"Social Life", def:"The ranking system that organises people by status within a social group.", ex:"High school social hierarchies can feel incredibly rigid.", coll:"social hierarchy · rigid hierarchy · challenge the hierarchy" },
+  { w:"falling-out", pos:"noun", cat:"Social Life", def:"A serious argument or disagreement that damages a relationship.", ex:"My best friend and I had a falling-out over something trivial.", coll:"have a falling-out · major falling-out · falling-out with a friend" },
+
+  // School
+  { w:"GPA", pos:"noun", cat:"School", def:"Grade Point Average — a numerical score reflecting a student's overall academic performance.", ex:"The pressure to maintain a high GPA starts as early as middle school.", coll:"maintain a GPA · improve one's GPA · high GPA · GPA of 4.0" },
+  { w:"extracurricular", pos:"adjective", cat:"School", def:"Activities done outside of regular class time, such as sports, clubs, or arts.", ex:"Extracurriculars look impressive on college applications.", coll:"extracurricular activities · join extracurriculars · extracurricular involvement" },
+  { w:"valedictorian", pos:"noun", cat:"School", def:"The student with the highest academic ranking who delivers the graduation speech.", ex:"She was valedictorian — the pressure had nearly broken her.", coll:"become valedictorian · class valedictorian · valedictorian speech" },
+  { w:"AP classes", pos:"noun", cat:"School", def:"Advanced Placement courses — college-level classes taken in high school.", ex:"Taking AP classes in high school can earn college credit.", coll:"take AP classes · AP exam · AP coursework" },
+  { w:"detention", pos:"noun", cat:"School", def:"A punishment requiring students to stay at school after hours.", ex:"I got detention once for talking back to a teacher.", coll:"get detention · serve detention · after-school detention" },
+  { w:"prom", pos:"noun", cat:"School", def:"A formal end-of-year dance that is a major American high school tradition.", ex:"Prom felt like the culmination of four years of social performance.", coll:"prom night · prom date · go to prom · prom queen/king" },
+  { w:"semester", pos:"noun", cat:"School", def:"One half of the academic year (approximately 16–18 weeks).", ex:"By second semester, most seniors had mentally checked out.", coll:"fall/spring semester · end of semester · semester break" },
+  { w:"burnout", pos:"noun", cat:"School", def:"A state of physical and emotional exhaustion caused by chronic overwork or stress.", ex:"Academic burnout is increasingly common among high-achieving teenagers.", coll:"experience burnout · burnout culture · recover from burnout" },
+  { w:"locker", pos:"noun", cat:"School", def:"A small, lockable storage cabinet assigned to students in school corridors.", ex:"Decorating your locker was an expression of personal identity.", coll:"locker room · school locker · locker combination" },
+  { w:"homeroom", pos:"noun", cat:"School", def:"A class at the start of the school day where students are registered and receive announcements.", ex:"Homeroom was where you could gauge the social temperature of the day.", coll:"homeroom teacher · homeroom period · assigned to homeroom" },
+  { w:"dropout", pos:"noun", cat:"School", def:"A person who leaves school before completing their education.", ex:"The dropout rate in underfunded schools can be alarmingly high.", coll:"high school dropout · dropout rate · drop out of school" },
+
+  // Technology
+  { w:"scrolling", pos:"verb/noun", cat:"Technology", def:"Moving through a social media feed or webpage, often mindlessly.", ex:"Mindless scrolling had replaced conversations in my friend group.", coll:"endless scrolling · doom-scrolling · scroll through a feed" },
+  { w:"viral", pos:"adjective", cat:"Technology", def:"Spreading rapidly and widely across the internet, often reaching millions.", ex:"The fear of something embarrassing going viral is uniquely modern.", coll:"go viral · viral video · viral content · viral post" },
+  { w:"influencer", pos:"noun", cat:"Technology", def:"A person who has built a large online following and influences others' decisions.", ex:"Every teenager seemed to aspire to be an influencer.", coll:"social media influencer · become an influencer · influencer culture" },
+  { w:"algorithm", pos:"noun", cat:"Technology", def:"A set of rules used by platforms to determine what content users see.", ex:"The algorithm knows what keeps you online — and exploits that knowledge.", coll:"social media algorithm · the algorithm decides · curated by algorithm" },
+  { w:"binge-watch", pos:"verb", cat:"Technology", def:"To watch multiple episodes of a TV series in rapid succession.", ex:"We used to binge-watch entire seasons over a single weekend.", coll:"binge-watch a series · binge-watching habit · binge-watch session" },
+  { w:"filter", pos:"noun", cat:"Technology", def:"A digital effect applied to photos or videos to alter appearance.", ex:"The proliferation of filters has distorted perceptions of normal appearance.", coll:"apply a filter · Instagram filter · beauty filter · filter an image" },
+  { w:"DM", pos:"noun/verb", cat:"Technology", def:"Direct message — a private message sent on social media.", ex:"I'd rather DM than call — calling feels too vulnerable somehow.", coll:"send a DM · slide into DMs · DM someone · open DMs" },
+  { w:"meme", pos:"noun", cat:"Technology", def:"A humorous image, video, or piece of text that spreads rapidly online.", ex:"Memes have become a language teenagers use to process emotions indirectly.", coll:"share a meme · meme culture · create a meme · go viral as a meme" },
+  { w:"digital footprint", pos:"noun", cat:"Technology", def:"The trail of data left by someone's online activities.", ex:"Teenagers rarely stop to consider their digital footprint.", coll:"digital footprint · leave a footprint · manage your digital footprint" },
+  { w:"streamer", pos:"noun", cat:"Technology", def:"A person who broadcasts live content online, typically gaming or commentary.", ex:"He aspired to be a full-time streamer rather than pursue traditional education.", coll:"popular streamer · live streamer · gaming streamer" },
+
+  // Identity
+  { w:"self-image", pos:"noun", cat:"Identity", def:"The way one perceives and evaluates oneself, including appearance and abilities.", ex:"A fragile self-image makes teenagers especially vulnerable to external criticism.", coll:"positive/negative self-image · damage one's self-image · build a self-image" },
+  { w:"authenticity", pos:"noun", cat:"Identity", def:"The quality of being genuine and true to one's own personality and values.", ex:"The pursuit of authenticity is complicated by the simultaneous need for social acceptance.", coll:"pursue authenticity · lack of authenticity · authentic self" },
+  { w:"conformity", pos:"noun", cat:"Identity", def:"Behaviour that complies with social norms and expectations.", ex:"Conformity in high school often masquerades as genuine preference.", coll:"pressure to conform · social conformity · conformity vs. individuality" },
+  { w:"individuality", pos:"noun", cat:"Identity", def:"The qualities that make a person distinctly themselves; uniqueness.", ex:"Many teenagers suppress their individuality to gain social acceptance.", coll:"express individuality · celebrate individuality · suppress individuality" },
+  { w:"self-conscious", pos:"adjective", cat:"Identity", def:"Excessively aware of how one appears or is perceived by others.", ex:"I was painfully self-conscious throughout most of my adolescence.", coll:"deeply self-conscious · feel self-conscious · self-conscious about appearance" },
+  { w:"coming-of-age", pos:"adjective", cat:"Identity", def:"Relating to the transition from childhood to adulthood and its challenges.", ex:"The coming-of-age experience is universal, even if its particulars differ by culture.", coll:"coming-of-age story · coming-of-age experience · coming-of-age film" },
+  { w:"identity crisis", pos:"noun", cat:"Identity", def:"A period of confusion and insecurity about one's sense of self.", ex:"An identity crisis can be paralyzing — or, in retrospect, ultimately liberating.", coll:"undergo/experience an identity crisis · trigger an identity crisis" },
+  { w:"rebellion", pos:"noun", cat:"Identity", def:"Resistance against authority, rules, or social norms.", ex:"My rebellion was quiet — I simply stopped pretending to care about things I didn't.", coll:"teenage rebellion · act of rebellion · spirit of rebellion · rebel against" },
+  { w:"milestone", pos:"noun", cat:"Identity", def:"A significant event or achievement that marks an important stage in life.", ex:"Getting a driver's licence is a milestone of freedom in American teen culture.", coll:"reach a milestone · important milestone · mark a milestone" },
+  { w:"rite of passage", pos:"noun", cat:"Identity", def:"A ritual or event that marks an important transition in a person's life.", ex:"Prom, graduation, and the first job are classic American teenage rites of passage.", coll:"rite of passage · cultural rite of passage · undergo a rite of passage" },
+
+  // Family
+  { w:"curfew", pos:"noun", cat:"Family", def:"The time by which a teenager must return home, set by parents.", ex:"Negotiating a curfew was a recurring source of conflict in my household.", coll:"set a curfew · break curfew · strict curfew · curfew at midnight" },
+  { w:"allowance", pos:"noun", cat:"Family", def:"A regular sum of money given to a child by parents.", ex:"My allowance was contingent on completing all my chores.", coll:"weekly allowance · receive an allowance · earn an allowance" },
+  { w:"chores", pos:"noun", cat:"Family", def:"Regular household tasks assigned to family members.", ex:"Being assigned chores was meant to build a sense of responsibility.", coll:"do chores · assign chores · household chores · complete chores" },
+  { w:"grounded", pos:"adjective", cat:"Family", def:"Restricted from leaving the house as a punishment.", ex:"Being grounded for two weeks felt like the absolute end of the world at the time.", coll:"be grounded · get grounded · ground someone as punishment" },
+  { w:"sibling rivalry", pos:"noun", cat:"Family", def:"Competition, jealousy, or conflict between brothers and sisters.", ex:"Sibling rivalry shaped my competitive nature more than school ever did.", coll:"sibling rivalry · intense rivalry · overcome sibling rivalry" },
+  { w:"overprotective", pos:"adjective", cat:"Family", def:"Excessively concerned with protecting someone from perceived harm.", ex:"Overprotective parenting can paradoxically increase risk-taking behaviour.", coll:"overprotective parent · overly protective · become overprotective" },
+  { w:"generational gap", pos:"noun", cat:"Family", def:"The difference in values, attitudes, and beliefs between different generations.", ex:"The generational gap around technology was a constant source of misunderstanding.", coll:"generational gap · bridge the gap · generational divide" },
+  { w:"helicopter parenting", pos:"noun", cat:"Family", def:"An excessively involved parenting style that micromanages a child's life.", ex:"Helicopter parenting, though well-intentioned, can stunt emotional development.", coll:"helicopter parenting · helicopter parent · hovering parent" },
+  { w:"independence", pos:"noun", cat:"Family", def:"Freedom from parental control and the ability to make one's own decisions.", ex:"Independence is gained gradually — and often unevenly.", coll:"gain/achieve independence · struggle for independence · sense of independence" },
+  { w:"boundaries", pos:"noun", cat:"Family", def:"The limits set within a relationship to protect one's wellbeing.", ex:"Learning to set healthy boundaries — even with family — is part of growing up.", coll:"set boundaries · establish boundaries · healthy boundaries · cross a boundary" },
+
+  // Emotions
+  { w:"nostalgia", pos:"noun", cat:"Emotions", def:"A sentimental longing for or affectionate memory of the past.", ex:"Nostalgia tends to edit out the awkwardness and pain of adolescence.", coll:"feel nostalgia · wave of nostalgia · nostalgia for the past · tinged with nostalgia" },
+  { w:"resilience", pos:"noun", cat:"Emotions", def:"The ability to recover from difficulties, setbacks, and adversity.", ex:"Every humiliating moment in adolescence is, in hindsight, an exercise in resilience.", coll:"build resilience · show resilience · emotional resilience · resilience in the face of" },
+  { w:"ambition", pos:"noun", cat:"Emotions", def:"A strong desire to achieve something, often requiring determination and effort.", ex:"Her ambition was relentless — and it ultimately isolated her from her peers.", coll:"burning ambition · driven by ambition · fulfil one's ambition · lack ambition" },
+  { w:"infatuation", pos:"noun", cat:"Emotions", def:"An intense but short-lived and often irrational passion for someone.", ex:"What I called love at sixteen was almost certainly infatuation.", coll:"teenage infatuation · be infatuated with · brief infatuation · mistaken for love" },
+  { w:"heartbreak", pos:"noun", cat:"Emotions", def:"Intense emotional pain and distress, typically from romantic loss.", ex:"First heartbreak is rarely proportional to the length of the relationship.", coll:"experience heartbreak · devastating heartbreak · recover from heartbreak" },
+  { w:"vulnerability", pos:"noun", cat:"Emotions", def:"The quality of being open to emotional hurt; exposing one's true feelings.", ex:"True connection requires vulnerability — which terrifies most teenagers.", coll:"show vulnerability · emotional vulnerability · fear of vulnerability" },
+  { w:"insecurity", pos:"noun", cat:"Emotions", def:"Lack of confidence in oneself and doubt about one's worth or abilities.", ex:"Teenage insecurities rarely disappear entirely — they just become more sophisticated.", coll:"deep insecurity · feelings of insecurity · overcome insecurity · fuel insecurity" },
+  { w:"stereotype", pos:"noun", cat:"Emotions", def:"An oversimplified and generalised image of a particular type of person.", ex:"High school reinforces stereotypes that can take years to unlearn.", coll:"reinforce a stereotype · break a stereotype · social stereotype · racial stereotype" },
+  { w:"self-esteem", pos:"noun", cat:"Emotions", def:"One's overall sense of personal worth and confidence.", ex:"Social media has had a measurably negative impact on teenage self-esteem.", coll:"low/high self-esteem · build self-esteem · damage self-esteem · boost self-esteem" },
+  { w:"awkward", pos:"adjective", cat:"Emotions", def:"Causing social discomfort; clumsy or embarrassing in social situations.", ex:"Everything about being fourteen is profoundly and unavoidably awkward.", coll:"socially awkward · feel awkward · awkward silence · awkward encounter" },
+];
+
+const b1Qs = [
+  "What did you usually do after school when you were a teenager?",
+  "Who was your closest friend in your teens, and what did you do together?",
+  "Did you have a curfew? How did you feel about it?",
+  "What was your favourite subject in school? Why?",
+  "Did you ever get into trouble at school? What happened?",
+  "Describe a typical Friday night when you were sixteen.",
+  "Did you have any chores at home? Did you resent them?",
+  "What music, TV shows, or films did you love as a teenager?",
+  "Were you part of any clubs or groups at school?",
+  "How did you generally get along with your parents as a teenager?",
+];
+const b2Qs = [
+  "How has social media changed the experience of being a teenager compared to your own adolescence?",
+  "What social pressures did you face as a teenager, and how did you cope with them?",
+  "Would you say you conformed to social norms in school, or did you try to stand out? Explain.",
+  "How did your relationship with your parents change and evolve throughout your teenage years?",
+  "Describe a moment of failure or embarrassment from your teenage years. What did it teach you?",
+  "In what ways was peer pressure a positive or negative force in your life?",
+  "Looking back, what do you wish you had known or done differently as a teenager?",
+  "Compare the experience of being a teenager today with the experience of the generation before you.",
+  "How did your school experience shape your professional or personal identity?",
+  "What role did creativity or self-expression play in your teenage years?",
+];
+const c1Qs = [
+  "To what extent do you think social media has exacerbated identity crises among today's teenagers?",
+  "How did peer group dynamics shape your values and sense of self during adolescence — and do those values still hold?",
+  "In what ways does nostalgia tend to romanticise adolescence? What does it tend to edit out?",
+  "How might helicopter parenting, despite good intentions, undermine the development of resilience in teenagers?",
+  "Reflect on the tension between conformity and individuality in teenage life. How did you personally navigate it?",
+  "To what degree did your teenage experiences reflect or diverge from your society's cultural narratives about adolescence?",
+  "How does the concept of authenticity become complicated when teenagers are simultaneously forming their identities and performing for social acceptance?",
+  "In hindsight, what do you think the adults in your life fundamentally misunderstood about what you were going through?",
+  "What does the American coming-of-age narrative — prom, the school clique, the road trip — reveal about broader American cultural values?",
+  "How has your relationship with your teenage self changed as you've grown older and gained perspective?",
+];
+const storyPrompts = [
+  { num: 1, title: "The Decision", text: "Tell me about a decision you made as a teenager that surprised even yourself. Take me back to that moment — where were you, what was happening around you, and what did you ultimately do? Looking back, what do you make of that decision now?" },
+  { num: 2, title: "The Friendship", text: "Describe a friendship that changed significantly over time. What was it like at its best? What happened to change it? And where does that person stand in your life now — or in your memory?" },
+  { num: 3, title: "The Embarrassment", text: "Tell me the story of a genuinely embarrassing moment from your teenage years. Set the scene carefully, walk me through what happened, and tell me how you recovered — or didn't." },
+  { num: 4, title: "The Turning Point", text: "Describe a moment when you realised something had fundamentally changed — about yourself, your situation, or the world around you. The kind of moment you look back on and think: that was when everything shifted." },
+  { num: 5, title: "The Misunderstood Version of You", text: "Who were you as a teenager that other people didn't fully see or understand? Tell me about the version of yourself that existed privately — and how close or far that was from the person you showed to the world." },
+  { num: 6, title: "The Regret", text: "Is there something you wish you had said or done differently as a teenager? Don't just tell me what you regret — tell me the story of the moment you should have acted differently, and why you didn't." },
+  { num: 7, title: "The Unexpected Lesson", text: "Tell me about something that seemed devastating or humiliating at the time but ultimately taught you something invaluable. How did you come to recognise the lesson — was it immediate or did it take years?" },
+];
+const hwCards = [
+  {
+    num: "Assignment 1", level: "badge-b1b2", levelText: "B1 → B2",
+    title: "Written Reflection",
+    task: "Write 150–200 words responding to: \"Describe your social life as a teenager. What groups did you belong to? What pressures did you face? Use past simple, past continuous, and used to/would.\"",
+    criteria: ["At least 3 different past tenses used correctly", "At least 8 vocabulary items from today's lesson", "Clear narrative structure: beginning, middle, reflection"]
+  },
+  {
+    num: "Assignment 2", level: "badge-b2c1", levelText: "B2 → C1",
+    title: "Speaking Journal Entry (2–3 min recording)",
+    task: "Record yourself responding to: \"Tell me about a turning point in your teenage years — a moment when something shifted.\" Use the C1 Narrative Arc: orientation → complication → resolution → evaluation → coda.",
+    criteria: ["Uses all five narrative stages", "Uses past perfect at least once for backstory", "Includes a present perfect sentence connecting the story to who you are today", "Uses at least one B1 → C1 upgrade structure"]
+  },
+  {
+    num: "Assignment 3", level: "badge-mixed", levelText: "B1 → B2",
+    title: "Vocabulary in Sentences",
+    task: "Write one original, contextually rich sentence for each of these 10 words — make the meaning clear from context: resilience · nostalgia · authenticity · peer pressure · generational gap · burnout · conformity · coming-of-age · social hierarchy · vulnerability",
+    criteria: ["Sentence must reveal meaning through context", "Use a range of sentence structures", "Avoid translating from your L1 — think in English"]
+  },
+  {
+    num: "Assignment 4", level: "badge-c1", levelText: "C1",
+    title: "Critical Discussion Preparation",
+    task: "Choose ONE and prepare a 2-minute spoken response (thesis → argument 1 → argument 2 → counter-argument → conclusion):\n1. \"Social media has done more harm than good to teenage wellbeing.\"\n2. \"The pressure to be academically exceptional comes at an enormous psychological cost.\"\n3. \"Nostalgia prevents adults from truly understanding what today's teenagers experience.\"",
+    criteria: ["Clear thesis statement at the start", "Two developed arguments with examples", "Genuine engagement with a counter-argument", "Natural use of discourse markers and hedging language"]
+  },
+  {
+    num: "Assignment 5", level: "badge-b2c1", levelText: "B2 → C1",
+    title: "Creative Writing — The Scene",
+    task: "Write a 200–250 word scene set in an American high school. Requirements: past simple for main events, past continuous to establish atmosphere, at least one line of dialogue, and 5 or more vocabulary items from today's lesson.",
+    criteria: ["Atmospheric scene-setting using past continuous", "Dynamic main events using past simple", "At least 5 lesson vocabulary items used naturally", "Dialogue that reveals character or tension"]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentFilter = 'all';
+let fcIndex = 0;
+let fcDeck = [...words];
+let fcFlipped = false;
+let fcCatFilter = 'all';
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============================================================
+// VOCABULARY
+// ============================================================
+function renderVocab() {
+  const search = document.getElementById('vocab-search').value.toLowerCase();
+  const grid = document.getElementById('vocab-grid');
+  const filtered = words.filter(w => {
+    const matchCat = currentFilter === 'all' || w.cat === currentFilter;
+    const matchSearch = w.w.toLowerCase().includes(search) || w.def.toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="no-results">No words found. Try a different search.</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map((w, i) => `
+    <div class="word-card" onclick="toggleWord(this)">
+      <div class="word-top">
+        <div>
+          <div class="word-name">${w.w}</div>
+          <div class="word-category">${w.cat}</div>
+        </div>
+        <span class="word-pos">${w.pos}</span>
+      </div>
+      <div class="word-def">${w.def}</div>
+      <div class="word-example">"${w.ex}"</div>
+      <div class="word-colloc">🔗 ${w.coll}</div>
+      <div class="expand-hint">Tap for example ↓</div>
+    </div>
+  `).join('');
+}
+
+function toggleWord(card) { card.classList.toggle('expanded'); }
+function filterVocab() { renderVocab(); }
+function setFilter(cat, btn) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderVocab();
+}
+
+// ============================================================
+// FLASHCARDS
+// ============================================================
+function renderFcCats() {
+  const cats = ['all', ...new Set(words.map(w => w.cat))];
+  document.getElementById('fc-cats').innerHTML = cats.map(c => `
+    <button class="cat-select-btn ${c === 'all' ? 'active' : ''}" onclick="setFcCat('${c}', this)">
+      ${c === 'all' ? 'All Words' : c}
+    </button>
+  `).join('');
+}
+
+function setFcCat(cat, btn) {
+  fcCatFilter = cat;
+  document.querySelectorAll('.cat-select-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  fcDeck = cat === 'all' ? [...words] : words.filter(w => w.cat === cat);
+  fcIndex = 0;
+  fcFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  updateCard();
+}
+
+function updateCard() {
+  const w = fcDeck[fcIndex];
+  document.getElementById('fc-word').textContent = w.w;
+  document.getElementById('fc-pos').textContent = w.pos;
+  document.getElementById('fc-back-word').textContent = w.w;
+  document.getElementById('fc-def').textContent = w.def;
+  document.getElementById('fc-ex').textContent = '"' + w.ex + '"';
+  document.getElementById('fc-current').textContent = fcIndex + 1;
+  document.getElementById('fc-total').textContent = fcDeck.length;
+  const pct = ((fcIndex + 1) / fcDeck.length) * 100;
+  document.getElementById('fc-progress-fill').style.width = pct + '%';
+  fcFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', fcFlipped);
+}
+
+function fcMove(dir) {
+  fcIndex = (fcIndex + dir + fcDeck.length) % fcDeck.length;
+  updateCard();
+}
+
+function shuffleCards() {
+  for (let i = fcDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+  }
+  fcIndex = 0;
+  updateCard();
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function buildQuizQuestions() {
+  const shuffled = [...words].sort(() => Math.random() - 0.5).slice(0, 10);
+  return shuffled.map((w, i) => {
+    const type = Math.random() > 0.5 ? 'definition' : 'context';
+    const wrongPool = words.filter(x => x.w !== w.w).sort(() => Math.random() - 0.5);
+    if (type === 'definition') {
+      const options = [w.def, wrongPool[0].def, wrongPool[1].def, wrongPool[2].def].sort(() => Math.random() - 0.5);
+      return { type, question: `What is the best definition of "${w.w}"?`, options, answer: w.def, explanation: `"${w.w}" means: ${w.def}` };
+    } else {
+      const options = [w.w, wrongPool[0].w, wrongPool[1].w, wrongPool[2].w].sort(() => Math.random() - 0.5);
+      const sentence = w.ex.replace(new RegExp(w.w, 'gi'), '______');
+      return { type, question: `Fill in the blank: "${sentence}"`, options, answer: w.w, explanation: `The correct word is "${w.w}". ${w.def}` };
+    }
+  });
+}
+
+function startQuiz() {
+  quizQuestions = buildQuizQuestions();
+  quizIndex = 0;
+  quizScore = 0;
+  quizAnswered = false;
+  document.getElementById('quiz-start').style.display = 'none';
+  document.getElementById('quiz-result').style.display = 'none';
+  document.getElementById('quiz-game').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[quizIndex];
+  document.getElementById('q-score').textContent = quizScore;
+  document.getElementById('q-current').textContent = quizIndex + 1;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('q-type').textContent = q.type === 'definition' ? '📖 Choose the correct definition' : '✏️ Complete the sentence';
+  document.getElementById('quiz-feedback').style.display = 'none';
+  document.getElementById('next-q-btn').style.display = 'none';
+  quizAnswered = false;
+
+  const optContainer = document.getElementById('quiz-options');
+  optContainer.innerHTML = q.options.map(opt => `
+    <button class="quiz-opt" onclick="answerQuiz('${opt.replace(/'/g, "\\'")}')">${opt}</button>
+  `).join('');
+}
+
+function answerQuiz(answer) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  const correct = answer === q.answer;
+  if (correct) quizScore++;
+
+  document.querySelectorAll('.quiz-opt').forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === q.answer) btn.classList.add('correct');
+    else if (btn.textContent === answer && !correct) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.className = 'quiz-feedback ' + (correct ? 'correct' : 'wrong');
+  fb.textContent = correct ? '✅ Correct! ' + q.explanation : '❌ Not quite. ' + q.explanation;
+  fb.style.display = 'block';
+  document.getElementById('next-q-btn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  quizIndex++;
+  if (quizIndex >= 10) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-game').style.display = 'none';
+  const result = document.getElementById('quiz-result');
+  result.style.display = 'block';
+  document.getElementById('result-score').textContent = quizScore + ' / 10';
+  const msgs = ['Keep practising — every attempt builds your vocabulary! 💪', 'Good effort! Review the words you missed and try again.', 'Solid work — you\'re building real vocabulary depth!', 'Great job! You\'re well on your way to C1 lexical range.', 'Excellent! Near-perfect — your vocabulary is impressive. 🌟'];
+  const msgIndex = Math.floor((quizScore / 10) * (msgs.length - 1));
+  document.getElementById('result-msg').textContent = msgs[msgIndex];
+  document.getElementById('q-score').textContent = quizScore;
+}
+
+// ============================================================
+// SPEAKING
+// ============================================================
+function renderSpeaking() {
+  const renderQs = (qs, containerId) => {
+    document.getElementById(containerId).innerHTML = qs.map((q, i) => `
+      <div class="question-card" onclick="this.classList.toggle('highlighted')">
+        <div class="question-num">Q${i + 1}</div>
+        <div class="question-text">${q}</div>
+      </div>
+    `).join('');
+  };
+  renderQs(b1Qs, 'b1-questions');
+  renderQs(b2Qs, 'b2-questions');
+  renderQs(c1Qs, 'c1-questions');
+
+  document.getElementById('story-prompts').innerHTML = storyPrompts.map(p => `
+    <div class="story-prompt-card">
+      <div class="prompt-label">PROMPT ${p.num} — ${p.title.toUpperCase()}</div>
+      <div class="prompt-text">${p.text}</div>
+    </div>
+  `).join('');
+}
+
+function randomQuestion() {
+  const allQs = [...b1Qs, ...b2Qs, ...c1Qs];
+  const q = allQs[Math.floor(Math.random() * allQs.length)];
+  const div = document.createElement('div');
+  div.style.cssText = 'background:var(--purple);color:white;padding:16px 20px;border-radius:12px;margin-bottom:16px;font-size:0.95rem;line-height:1.6;box-shadow:0 4px 12px rgba(0,0,0,0.2);animation:fadeIn 0.3s ease';
+  div.innerHTML = `<strong>🎲 Random Question:</strong><br><br>${q}`;
+  const panel = document.getElementById('tab-speaking');
+  panel.insertBefore(div, panel.querySelector('.speaking-section'));
+  setTimeout(() => div.remove(), 8000);
+}
+
+// ============================================================
+// HOMEWORK
+// ============================================================
+function renderHomework() {
+  document.getElementById('hw-cards').innerHTML = hwCards.map(hw => `
+    <div class="hw-card">
+      <div class="hw-num">${hw.num}</div>
+      <span class="hw-level-badge ${hw.level}">${hw.levelText}</span>
+      <div class="hw-title">${hw.title}</div>
+      <div class="hw-task">${hw.task}</div>
+      <div class="hw-criteria">
+        <h4>✅ Success Criteria</h4>
+        <ul>${hw.criteria.map(c => `<li>${c}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// GRAMMAR
+// ============================================================
+function toggleTense(card) {
+  card.classList.toggle('open');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderVocab();
+renderFcCats();
+updateCard();
+renderSpeaking();
+renderHomework();
+</script>
+</body>
+</html>
